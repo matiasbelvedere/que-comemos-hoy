@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>¿Qué comemos hoy?</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1f4a34">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Qué comemos">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<style>
+  html,body{margin:0;height:100%;background:#1f4a34;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+  #app{position:fixed;inset:0;padding-top:env(safe-area-inset-top);background:#fff;display:none}
+  #app iframe{border:0;width:100%;height:100%;display:block}
+  .pantalla{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;
+    color:#fff;text-align:center;padding:24px;gap:14px;box-sizing:border-box}
+  .pantalla img{width:96px;height:96px;border-radius:22px}
+  .pantalla h1{font-size:22px;margin:0}
+  .pantalla p{margin:0;opacity:.85;max-width:320px;line-height:1.4}
+  input{font-size:18px;padding:12px;border-radius:10px;border:0;width:220px;text-align:center}
+  button{font-size:17px;padding:12px 22px;border-radius:10px;border:0;background:#b88a14;color:#fff;font-weight:600}
+  .oculto{display:none!important}
+</style>
+</head>
+<body>
+<!-- Pantalla de carga / sin conexión -->
+<div id="carga" class="pantalla">
+  <img src="icon-192.png" alt="">
+  <h1>¿Qué comemos hoy?</h1>
+  <p id="msg">Cargando…</p>
+  <button id="reintentar" class="oculto" onclick="location.reload()">Reintentar</button>
+</div>
+
+<!-- Primera vez: pedir la clave familiar -->
+<div id="clave" class="pantalla oculto">
+  <img src="icon-192.png" alt="">
+  <h1>¿Qué comemos hoy?</h1>
+  <p>Escribí la clave familiar. Se pide una sola vez en este celular.</p>
+  <input id="k" inputmode="numeric" autocomplete="off" placeholder="Clave">
+  <button onclick="guardarClave()">Entrar</button>
+</div>
+
+<div id="app"></div>
+
+<script>
+// ▼▼▼ Pegá acá la URL /exec de la implementación de Apps Script (sin ?k=…) ▼▼▼
+const EXEC_URL = 'https://script.google.com/macros/s/AKfycbwxKV7QA-OvO3ZphsRy_xkzThTZIshsOhXVObtd5iboddukHf90o4KxRZ1sa_o8UNAX/exec';
+// ▲▲▲
+
+const $ = id => document.getElementById(id);
+const qs = new URLSearchParams(location.search);
+
+// Lo que llega en el enlace se recuerda en este dispositivo (clave y vista "chicos" de la tablet)
+['k', 'v'].forEach(p => { if (qs.get(p) !== null) localStorage.setItem('qch_' + p, qs.get(p)); });
+if (qs.get('v') === '') localStorage.removeItem('qch_v');
+if (qs.has('k') || qs.has('v')) history.replaceState(null, '', location.pathname);
+
+function guardarClave() {
+  const k = $('k').value.trim();
+  if (!k) return;
+  localStorage.setItem('qch_k', k);
+  abrir();
+}
+
+function abrir() {
+  const k = localStorage.getItem('qch_k');
+  if (!k) { $('carga').classList.add('oculto'); $('clave').classList.remove('oculto'); return; }
+  $('clave').classList.add('oculto'); $('carga').classList.remove('oculto');
+  if (!navigator.onLine) {
+    $('msg').textContent = 'Sin conexión. El menú se carga desde la planilla, así que hace falta internet.';
+    $('reintentar').classList.remove('oculto');
+    return;
+  }
+  const p = new URLSearchParams({ k });
+  const v = localStorage.getItem('qch_v'); if (v) p.set('v', v);
+  qs.forEach((val, key) => { if (key !== 'k' && key !== 'v') p.set(key, val); });
+  const f = document.createElement('iframe');
+  f.src = EXEC_URL + '?' + p.toString();
+  f.allow = 'clipboard-write; web-share; camera';
+  f.onload = () => { $('carga').classList.add('oculto'); $('app').style.display = 'block'; };
+  $('app').appendChild(f);
+  setTimeout(() => { if ($('app').style.display !== 'block') $('msg').textContent = 'Está tardando más de lo normal…'; }, 15000);
+}
+
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
+abrir();
+</script>
+</body>
+</html>
