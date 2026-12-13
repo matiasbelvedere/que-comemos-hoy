@@ -18,9 +18,9 @@
   #app iframe{border:0;width:100%;height:100%;display:block}
   .pantalla{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;
     color:#fff;text-align:center;padding:24px;gap:14px;box-sizing:border-box}
-  .pantalla img{width:96px;height:96px;border-radius:22px}
-  .pantalla h1{font-size:22px;margin:0}
-  .pantalla p{margin:0;opacity:.85;max-width:320px;line-height:1.4}
+  .pantalla img{width:180px;height:auto}
+  .pantalla h1{font-size:32px;line-height:1.15;margin:4px 0 0;letter-spacing:-.01em}
+  .pantalla p{margin:0;opacity:.85;max-width:320px;line-height:1.4;font-size:17px}
   input{font-size:18px;padding:12px;border-radius:10px;border:0;width:220px;text-align:center}
   button{font-size:17px;padding:12px 22px;border-radius:10px;border:0;background:#b88a14;color:#fff;font-weight:600}
   .oculto{display:none!important}
@@ -29,7 +29,7 @@
 <body>
 <!-- Pantalla de carga / sin conexión -->
 <div id="carga" class="pantalla">
-  <img src="icon-192.png" alt="">
+  <img src="logo.svg" alt="">
   <h1>¿Qué comemos hoy?</h1>
   <p id="msg">Cargando…</p>
   <button id="reintentar" class="oculto" onclick="location.reload()">Reintentar</button>
@@ -37,7 +37,7 @@
 
 <!-- Primera vez: pedir la clave familiar -->
 <div id="clave" class="pantalla oculto">
-  <img src="icon-192.png" alt="">
+  <img src="logo.svg" alt="">
   <h1>¿Qué comemos hoy?</h1>
   <p>Escribí la clave familiar. Se pide una sola vez en este celular.</p>
   <input id="k" inputmode="numeric" autocomplete="off" placeholder="Clave">
